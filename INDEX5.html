@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .nav-link.active { font-weight: bold; }
+    .container { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#" onclick="showPage('home')">Employee Dashboard</a>
+      <div>
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link active" href="#" onclick="showPage('home')">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" onclick="showPage('form')">Employee Form</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Home/Dashboard -->
+  <div id="homePage" class="container">
+    <h2 class="text-center mb-4">Employee Dashboard</h2>
+    <div id="employeeTable"></div>
+  </div>
+
+  <!-- Employee Form -->
+  <div id="formPage" class="container" style="display:none;">
+    <h2 class="text-center mb-3">Employee Form</h2>
+    <form class="border p-4 bg-white rounded shadow" onsubmit="handleSubmit(event)">
+      <div class="mb-3">
+        <label class="form-label">Name:</label>
+        <input type="text" id="name" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Designation:</label>
+        <input type="text" id="designation" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Location:</label>
+        <input type="text" id="location" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Salary:</label>
+        <input type="number" id="salary" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Submit</button>
+    </form>
+  </div>
+
+  <script>
+    // Toggle between Home and Form pages
+    function showPage(page) {
+      document.getElementById('homePage').style.display = page === 'home' ? 'block' : 'none';
+      document.getElementById('formPage').style.display = page === 'form' ? 'block' : 'none';
+      document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+      document.querySelector(`.nav-link[href="#"][onclick="showPage('${page}')"]`).classList.add('active');
+    }
+
+    // Fetch and display employee data
+    async function loadData() {
+      const res = await fetch('https://jsonplaceholder.typicode.com/users');
+      const data = await res.json();
+
+      let tableHTML = `
+        <table class="table table-bordered table-striped text-center">
+          <thead class="table-dark">
+            <tr><th>ID</th><th>Name</th><th>Email</th></tr>
+          </thead>
+          <tbody>
+      `;
+
+      data.forEach(emp => {
+        tableHTML += `
+          <tr>
+            <td>${emp.id}</td>
+            <td>${emp.name}</td>
+            <td>${emp.email}</td>
+          </tr>
+        `;
+      });
+
+      tableHTML += "</tbody></table>";
+      document.getElementById('employeeTable').innerHTML = tableHTML;
+    }
+
+    // Form submit
+    function handleSubmit(e) {
+      e.preventDefault();
+      alert("Form submitted successfully (no backend posting required).");
+      e.target.reset();
+    }
+
+    // Load data on page load
+    loadData();
+  </script>
+</body>
+</html>
